@@ -1,36 +1,21 @@
 import json
 
-def extract_matches():
-    file_path = "data/raw/matches/282.json"
+def load_json(folder, file):
+    file_path = f"data/raw/{folder}/{file}"
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
-
-
-def extract_lineups(match_id):
-    file_path = f"data/raw/lineups/{match_id}.json"
-    with open(file_path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def extract_events(match_id):
-    file_path = f"data/raw/events/{match_id}.json"
-    with open(file_path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
 
 def extract_match_data():
-    matches = extract_matches()
+    matches = load_json("matches", "282.json")
     data = []
 
     for match in matches:
         match_id = match["match_id"]
-        lineups = extract_lineups(match_id)
-        events = extract_events(match_id)
 
         match_details = {
             "match": match,
-            "lineups": lineups,
-            "events": events
+            "lineups": load_json("lineups", f"{match_id}.json"),
+            "events": load_json("events", f"{match_id}.json")
         }
 
         data.append(match_details)
