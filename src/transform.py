@@ -1,4 +1,6 @@
 import pandas as pd
+from extract import extract_match_data
+
 
 def transform_matches(data):
     rows = []
@@ -93,33 +95,28 @@ def transform_events(data):
             })
 
     return pd.DataFrame(rows)
-    
+
+def transform_match_data():
+    raw_data = extract_match_data()
+
+    matches_df = transform_matches(raw_data)
+    teams_df = transform_teams(raw_data)
+    players_df = transform_players(raw_data)
+    events_df = transform_events(raw_data)
+
+    events_df["player_id"] = events_df["player_id"].astype("Int64")
+
+    return {
+        "matches": matches_df,
+        "teams": teams_df,
+        "players": players_df,
+        "events": events_df
+    }
+
 
 if __name__ == "__main__":
-    from extract import extract_match_data
-
-    data = extract_match_data()
-
-    print(data[0]["events"][2])
-
-    # print(data[0]["lineups"][0])
-
-    # matches_df = transform_matches(data)
-    # print(matches_df.head())
-    # print(matches_df.shape)
-    # print(matches_df.dtypes)
-
-    # teams_df = transform_teams(data)
-    # print(teams_df.to_string())
-    # print(teams_df.shape)
-    # print(teams_df.dtypes)
-
-    # players_df = transform_players(data)
-    # print(players_df.head())
-    # print(players_df.shape)
-    # print(players_df.dtypes)
-
-    events_df = transform_events(data)
-    print(events_df.head(15))
-    print(events_df.shape)
-    print(events_df.dtypes)
+    data = transform_match_data()
+    for name, df in data.items():
+        print(name)
+        print(df.head(15))
+        print()
