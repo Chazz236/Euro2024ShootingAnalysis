@@ -1,0 +1,41 @@
+from transform import transform_match_data
+import pandas as pd
+
+def validate_data(data):
+    matches = data["matches"]
+    teams = data["teams"]
+    players = data["players"]
+    events = data["events"]
+
+    assert len(matches) > 0, "Matches empty"
+    assert len(teams) > 0, "Teams empty"
+    assert len(players) > 0, "Players empty"
+    assert len(events) > 0, "Events empty"
+
+    assert matches["match_id"].is_unique, "Duplicate matches exist"
+    assert teams["team_id"].is_unique, "Duplicate teams exist"
+    assert players["player_id"].is_unique, "Duplicate players exist"
+    assert events["event_id"].is_unique, "Duplicate events exist"
+
+    assert pd.api.types.is_integer_dtype(matches["match_id"]), "match_id is not integer type"
+    assert pd.api.types.is_integer_dtype(teams["team_id"]), "team_id is not integer type"
+    assert pd.api.types.is_integer_dtype(players["player_id"]), "player_id is not integer type"
+
+    assert matches["home_team_id"].isin(teams["team_id"]).all(), "Home team id not in teams"
+    assert matches["away_team_id"].isin(teams["team_id"]).all(), "Away team id not in teams"
+    assert events["match_id"].isin(matches["match_id"]).all(), "Event match id not in matches"
+
+    assert events["team_id"].dropna().isin(teams["team_id"]).all(), "Event team id not in teams"
+    assert events["player_id"].dropna().isin(players["player_id"]).all(), "Event player id not in players"
+
+    assert events["x"].dropna().between(0, 120.1).all(), "x coordinate out of range (0-120.1)"
+    assert events["y"].dropna().between(0, 80).all(), "y coordinate out of range (0-80)"
+
+    assert (matches["home_score"] >= 0).all(), "Negative home score"
+    assert (matches["away_score"] >= 0).all(), "Negative away score"
+
+if __name__ == "__main__":
+    data = transform_match_data()
+    validate_data(data)
+
+    print("All validation assertions passed")
