@@ -96,9 +96,7 @@ def transform_events(data):
 
     return pd.DataFrame(rows)
 
-def transform_match_data():
-    raw_data = extract_match_data()
-
+def transform_match_data(raw_data):
     matches_df = transform_matches(raw_data)
     teams_df = transform_teams(raw_data)
     players_df = transform_players(raw_data)
@@ -115,7 +113,8 @@ def transform_match_data():
 
 
 if __name__ == "__main__":
-    data = transform_match_data()
+    raw_data = extract_match_data()
+    data = transform_match_data(raw_data)
     for name, df in data.items():
         print(name)
         print(df.head(15))

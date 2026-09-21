@@ -1,5 +1,6 @@
-from transform import transform_match_data
 import pandas as pd
+from transform import transform_match_data
+from extract import extract_match_data
 
 def validate_data(data):
     matches = data["matches"]
@@ -35,7 +36,8 @@ def validate_data(data):
     assert (matches["away_score"] >= 0).all(), "Negative away score"
 
 if __name__ == "__main__":
-    data = transform_match_data()
+    raw_data = extract_match_data()
+    data = transform_match_data(raw_data)
     validate_data(data)
 
     print("All validation assertions passed")
