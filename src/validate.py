@@ -2,7 +2,7 @@ import pandas as pd
 from transform import transform_match_data
 from extract import extract_match_data
 
-def validate_data(data):
+def validate_match_data(data):
     matches = data["matches"]
     teams = data["teams"]
     players = data["players"]
@@ -38,6 +38,6 @@ def validate_data(data):
 if __name__ == "__main__":
     raw_data = extract_match_data()
     data = transform_match_data(raw_data)
-    validate_data(data)
+    validate_match_data(data)
 
     print("All validation assertions passed")

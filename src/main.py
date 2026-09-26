@@ -1,7 +1,7 @@
 from extract import extract_match_data
 from transform import transform_match_data
-from validate import validate_data
-
+from validate import validate_match_data
+from load import load_match_data
 
 def run_pipeline():
     print("Extracting data...")
@@ -13,8 +13,12 @@ def run_pipeline():
     print("Transformation done\n")
 
     print("Validating data...")
-    validate_data(data)
-    print("All validation assertions passed")
+    validate_match_data(data)
+    print("All validation assertions passed\n")
+
+    print("Loading data...")
+    load_match_data(data)
+    print("Loaded data into PostgreSQL")
 
 
 if __name__ == "__main__":
