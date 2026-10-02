@@ -26,6 +26,7 @@ def validate_match_data(data):
     assert matches["away_team_id"].isin(teams["team_id"]).all(), "Away team id not in teams"
     assert events["match_id"].isin(matches["match_id"]).all(), "Event match id not in matches"
 
+    assert events["team_id"].notna().all(), "Event team_id contains nulls"
     assert events["team_id"].dropna().isin(teams["team_id"]).all(), "Event team id not in teams"
     assert events["player_id"].dropna().isin(players["player_id"]).all(), "Event player id not in players"
 

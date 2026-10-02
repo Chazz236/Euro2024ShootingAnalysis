@@ -78,9 +78,6 @@ def transform_events(data):
             player = event.get("player")
             player_id = player["id"] if player else None
 
-            team = event.get("team")
-            team_id = team["id"] if team else None
-
             location = event.get("location")
             x, y = (location[0], location[1]) if location else (None, None)
 
@@ -89,7 +86,7 @@ def transform_events(data):
                 "event_id": event["id"],
                 "event_type": event["type"]["name"],
                 "player_id": player_id,
-                "team_id": team_id,
+                "team_id": event["team"]["id"],
                 "x": x,
                 "y": y,
             })
