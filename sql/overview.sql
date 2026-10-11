@@ -1,3 +1,4 @@
+CREATE OR REPLACE VIEW tournament_summary AS
 SELECT
     (SELECT COUNT(*) FROM matches) AS total_matches,
     (SELECT COUNT(*) FROM teams) AS total_teams,
@@ -10,6 +11,7 @@ SELECT
     ) AS goals_per_game;
 
 
+CREATE OR REPLACE VIEW team_standings AS
 WITH match_stats AS (
     SELECT
         home_team_id AS team_id,
