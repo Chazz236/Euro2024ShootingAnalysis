@@ -36,6 +36,9 @@ def validate_match_data(data):
     assert (matches["home_score"] >= 0).all(), "Negative home score"
     assert (matches["away_score"] >= 0).all(), "Negative away score"
 
+    assert events["event_minute"].between(0, 127).all(), "Event minute out of range"
+    assert events["event_second"].between(0, 59).all(), "Event second out of range"
+
 if __name__ == "__main__":
     raw_data = extract_match_data()
     data = transform_match_data(raw_data)
