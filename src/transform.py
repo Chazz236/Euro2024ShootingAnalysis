@@ -85,6 +85,8 @@ def transform_events(data):
                 "match_id": match_id,
                 "event_id": event["id"],
                 "event_type": event["type"]["name"],
+                "event_minute": event["minute"],
+                "event_second": event["second"],
                 "player_id": player_id,
                 "team_id": event["team"]["id"],
                 "x": x,

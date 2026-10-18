@@ -46,6 +46,8 @@ CREATE TABLE events (
     player_id INTEGER,
     team_id INTEGER NOT NULL,
     event_type VARCHAR(150) NOT NULL,
+    event_minute INTEGER NOT NULL,
+    event_second INTEGER NOT NULL,
     x DECIMAL(5,2),
     y DECIMAL (5,2),
     CONSTRAINT fk_events_match_id
