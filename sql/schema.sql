@@ -60,3 +60,31 @@ CREATE TABLE events (
         FOREIGN KEY (team_id)
         REFERENCES teams(team_id)
 );
+
+CREATE TABLE shots (
+    event_id VARCHAR(50) PRIMARY KEY,
+    match_id INTEGER NOT NULL,
+    player_id INTEGER NOT NULL,
+    team_id INTEGER NOT NULL,
+    key_pass_id VARCHAR(50),
+    xg NUMERIC NOT NULL,
+    shot_type VARCHAR(50) NOT NULL,
+    outcome VARCHAR(50) NOT NULL,
+    body_part VARCHAR(50),
+    technique VARCHAR(50),
+    x NUMERIC NOT NULL,
+    y NUMERIC NOT NULL,
+    z NUMERIC,
+    CONSTRAINT fk_shots_event_id
+        FOREIGN KEY (event_id)
+        REFERENCES events(event_id),
+    CONSTRAINT fk_shots_match_id
+        FOREIGN KEY (match_id)
+        REFERENCES matches(match_id),
+    CONSTRAINT fk_shots_player_id
+        FOREIGN KEY (player_id)
+        REFERENCES players(player_id),
+    CONSTRAINT fk_shots_team_id
+        FOREIGN KEY (team_id)
+        REFERENCES teams(team_id)
+);
