@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from extract import extract_match_data
 from transform import transform_match_data
+from validate import validate_match_data
 
 load_dotenv()
 
@@ -31,5 +32,7 @@ def load_match_data(data):
 if __name__ == "__main__":
     raw_data = extract_match_data()
     data = transform_match_data(raw_data)
+    validate_match_data(data)
+    print("All validation assertions passed")
     load_match_data(data)
     print("Loaded data")
