@@ -7,11 +7,13 @@ def validate_match_data(data):
     teams = data["teams"]
     players = data["players"]
     events = data["events"]
+    shots = data["shots"]
 
     assert len(matches) > 0, "Matches empty"
     assert len(teams) > 0, "Teams empty"
     assert len(players) > 0, "Players empty"
     assert len(events) > 0, "Events empty"
+    assert len(shots) > 0, "Shots empty"
 
     assert matches["match_id"].is_unique, "Duplicate matches exist"
     assert teams["team_id"].is_unique, "Duplicate teams exist"
@@ -33,11 +35,21 @@ def validate_match_data(data):
     assert events["x"].dropna().between(0, 120.1).all(), "x coordinate out of range (0-120.1)"
     assert events["y"].dropna().between(0, 80).all(), "y coordinate out of range (0-80)"
 
+    assert events["event_minute"].between(0, 127).all(), "Event minute out of range"
+    assert events["event_second"].between(0, 59).all(), "Event second out of range"
+
     assert (matches["home_score"] >= 0).all(), "Negative home score"
     assert (matches["away_score"] >= 0).all(), "Negative away score"
 
-    assert events["event_minute"].between(0, 127).all(), "Event minute out of range"
-    assert events["event_second"].between(0, 59).all(), "Event second out of range"
+    assert shots["event_id"].isin(events["event_id"]).all(), "Shot event_id not in events"
+    assert shots["match_id"].isin(matches["match_id"]).all(), "Shot match_id not in matches"
+    assert shots["player_id"].isin(players["player_id"]).all(), "Shot player_id not in players"
+    assert shots["team_id"].isin(teams["team_id"]).all(), "Shot team id not in teams"
+
+    assert shots["xg"].between(0, 1).all(), "Shot xg out of range"
+    assert shots["x"].between(0, 120).all(), "Shot x coordinate out of range"
+    assert shots["y"].between(0, 80).all(), "Shot y coordinate out of range"
+
 
 if __name__ == "__main__":
     raw_data = extract_match_data()

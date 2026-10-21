@@ -16,7 +16,7 @@ DB_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB
 
 def load_match_data(data):
     engine = create_engine(DB_URL)
-    load_order = ["teams", "matches", "players", "events"]
+    load_order = ["teams", "matches", "players", "events", "shots"]
 
     with engine.begin() as connection:
         for table in load_order:
