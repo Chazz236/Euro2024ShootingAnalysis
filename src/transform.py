@@ -99,30 +99,23 @@ def transform_shots(data):
     rows = []
 
     for match_data in data:
-        match_id = match_data["match"]["match_id"]
-
         for event in match_data["events"]:
-            
             if event["type"]["name"] == "Shot":
                 end_location = event["shot"]["end_location"]
                 end_x = end_location[0]
                 end_y = end_location[1]
                 end_z = end_location[2] if len(end_location) > 2 else None
-
                 rows.append({
                     "event_id": event["id"],
-                    "match_id": match_id,
-                    "player_id": event["player"]["id"],
-                    "team_id": event["team"]["id"],
                     "key_pass_id": event["shot"].get("key_pass_id"),
                     "xg": event["shot"]["statsbomb_xg"],
                     "shot_type": event["shot"]["type"]["name"],
                     "outcome": event["shot"]["outcome"]["name"],
                     "body_part": event["shot"]["body_part"]["name"],
                     "technique": event["shot"]["technique"]["name"],
-                    "x": end_x,
-                    "y": end_y,
-                    "z": end_z
+                    "end_x": end_x,
+                    "end_y": end_y,
+                    "end_z": end_z
                 })
 
     return pd.DataFrame(rows)
