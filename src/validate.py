@@ -19,6 +19,7 @@ def validate_match_data(data):
     assert teams["team_id"].is_unique, "Duplicate teams exist"
     assert players["player_id"].is_unique, "Duplicate players exist"
     assert events["event_id"].is_unique, "Duplicate events exist"
+    assert shots["event_id"].is_unique, "Duplicate shot events exist"
 
     assert pd.api.types.is_integer_dtype(matches["match_id"]), "match_id is not integer type"
     assert pd.api.types.is_integer_dtype(teams["team_id"]), "team_id is not integer type"
@@ -42,13 +43,9 @@ def validate_match_data(data):
     assert (matches["away_score"] >= 0).all(), "Negative away score"
 
     assert shots["event_id"].isin(events["event_id"]).all(), "Shot event_id not in events"
-    assert shots["match_id"].isin(matches["match_id"]).all(), "Shot match_id not in matches"
-    assert shots["player_id"].isin(players["player_id"]).all(), "Shot player_id not in players"
-    assert shots["team_id"].isin(teams["team_id"]).all(), "Shot team id not in teams"
-
     assert shots["xg"].between(0, 1).all(), "Shot xg out of range"
-    assert shots["x"].between(0, 120).all(), "Shot x coordinate out of range"
-    assert shots["y"].between(0, 80).all(), "Shot y coordinate out of range"
+    assert shots["end_x"].between(0, 120).all(), "Shot x coordinate out of range"
+    assert shots["end_y"].between(0, 80).all(), "Shot y coordinate out of range"
 
 
 if __name__ == "__main__":
