@@ -1,4 +1,5 @@
 DROP TABLE IF EXISTS shots CASCADE;
+DROP TABLE IF EXISTS passes CASCADE;
 DROP TABLE IF EXISTS events CASCADE;
 DROP TABLE IF EXISTS players CASCADE;
 DROP TABLE IF EXISTS matches CASCADE;
@@ -78,5 +79,30 @@ CREATE TABLE shots (
         REFERENCES events(event_id),
     CONSTRAINT fk_shots_key_pass_id
         FOREIGN KEY (key_pass_id)
+        REFERENCES events(event_id)
+);
+
+CREATE TABLE passes (
+    event_id VARCHAR(50) PRIMARY KEY,
+    recipient_id INTEGER,
+    pass_length NUMERIC NOT NULL,
+    end_x NUMERIC NOT NULL,
+    end_y NUMERIC NOT NULL,
+    body_part VARCHAR(50),
+    pass_type VARCHAR(50),
+    outcome VARCHAR(50),
+    assisted_shot_id VARCHAR(50),
+    shot_assist BOOLEAN NOT NULL DEFAULT FALSE,
+    goal_assist BOOLEAN NOT NULL DEFAULT FALSE,
+    is_cross BOOLEAN NOT NULL DEFAULT FALSE,
+    through_ball BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT fk_passes_event_id
+        FOREIGN KEY (event_id)
+        REFERENCES events(event_id),
+    CONSTRAINT fk_passes_recipient_id
+        FOREIGN KEY (recipient_id)
+        REFERENCES players(player_id),
+    CONSTRAINT fk_passes_assisted_shot_id
+        FOREIGN KEY (assisted_shot_id)
         REFERENCES events(event_id)
 );
