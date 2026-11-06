@@ -15,9 +15,7 @@ def transform_matches(data):
             "away_team_id": match["away_team"]["away_team_id"],
             "home_score": match["home_score"],
             "away_score": match["away_score"],
-            "competition_stage": match["competition_stage"]["name"],
-            "stadium": match["stadium"]["name"],
-            "referee": match["referee"]["name"]
+            "competition_stage": match["competition_stage"]["name"]
         })
 
     return pd.DataFrame(rows)
@@ -32,18 +30,12 @@ def transform_teams(data):
 
         rows.append({
             "team_id": home_team["home_team_id"],
-            "name": home_team["home_team_name"],
-            "manager_id": home_team["managers"][0]["id"],
-            "manager_name": home_team["managers"][0]["name"],
-            "manager_nickname": home_team["managers"][0]["nickname"],
+            "name": home_team["home_team_name"]
         })
 
         rows.append({
             "team_id": away_team["away_team_id"],
-            "name": away_team["away_team_name"],
-            "manager_id": away_team["managers"][0]["id"],
-            "manager_name": away_team["managers"][0]["name"],
-            "manager_nickname": away_team["managers"][0]["nickname"],
+            "name": away_team["away_team_name"]
         })
 
     df = pd.DataFrame(rows)
@@ -69,17 +61,16 @@ def transform_players(data):
 
             for player in lineup["lineup"]:
                 rows.append({
-                    "team_id": team_id,
                     "player_id": player["player_id"],
-                    "player_name": player["player_name"],
-                    "player_nickname": player["player_nickname"],
-                    "jersey_number": player["jersey_number"]
+                    "team_id": team_id,
+                    "name": player["player_name"],
+                    "nickname": player["player_nickname"]
                 })
 
     df = pd.DataFrame(rows)
 
     df["display_name"] = df.apply(
-        lambda row: create_display_name(row["player_name"], row["player_nickname"]),
+        lambda row: create_display_name(row["name"], row["nickname"]),
         axis=1
     )
     
