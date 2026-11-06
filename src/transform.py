@@ -49,6 +49,17 @@ def transform_teams(data):
     df = pd.DataFrame(rows)
     return df.drop_duplicates(subset=["team_id"]).reset_index(drop=True)
 
+def create_display_name(name, nickname):
+    if len(name.split())> 2 and pd.notna(nickname):
+        name = nickname
+
+    parts = name.split()
+
+    if len(parts) == 1:
+        return name
+
+    return f"{parts[0][0]}. {' '.join(parts[1:])}"
+
 def transform_players(data):
     rows = []
 
@@ -66,6 +77,12 @@ def transform_players(data):
                 })
 
     df = pd.DataFrame(rows)
+
+    df["display_name"] = df.apply(
+        lambda row: create_display_name(row["player_name"], row["player_nickname"]),
+        axis=1
+    )
+    
     return df.drop_duplicates(subset=["player_id"]).reset_index(drop=True)
 
 def transform_events(data):

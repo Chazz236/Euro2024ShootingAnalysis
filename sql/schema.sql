@@ -37,6 +37,7 @@ CREATE TABLE players (
     player_name VARCHAR(150) NOT NULL,
     player_nickname VARCHAR(100),
     jersey_number INTEGER NOT NULL,
+    display_name VARCHAR(100),
     CONSTRAINT fk_players_team_id
         FOREIGN KEY (team_id)
         REFERENCES teams(team_id)
