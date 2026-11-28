@@ -50,10 +50,16 @@ The pipeline is designed as a full-refresh ETL workflow for the UEFA Euro 2024 d
 
 ```mermaid
 flowchart TD
+    M[src/main.py<br/>Pipeline Orchestrator] -.-> B
+    M -.-> C
+    M -.-> D
+    M -.-> G
+
     A[StatsBomb Open Data<br/>matches/282.json, lineups, events] --> B[src/extract.py]
     B --> C[src/transform.py<br/>5 DataFrames]
     C --> D[src/validate.py<br/>Assertions & Range Checks]
-    D --> E[(PostgreSQL)]
+    D --> G[src/load.py<br/>Schema & Load]
+    G --> E[(PostgreSQL)]
     E --> F[powerbi/*.pbix<br/>Open-Play Filter, DAX & Visuals]
 ```
 
