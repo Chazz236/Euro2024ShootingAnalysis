@@ -69,6 +69,7 @@ CREATE TABLE shots (
     end_x NUMERIC NOT NULL,
     end_y NUMERIC NOT NULL,
     end_z NUMERIC,
+    pitch_zone VARCHAR(50),
     CONSTRAINT fk_shots_event_id
         FOREIGN KEY (event_id)
         REFERENCES events(event_id),

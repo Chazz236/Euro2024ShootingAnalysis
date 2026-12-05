@@ -47,6 +47,16 @@ def validate_match_data(data):
     assert shots["end_x"].between(0, 120).all(), "Shot x coordinate out of range"
     assert shots["end_y"].between(0, 80).all(), "Shot y coordinate out of range"
 
+    valid_zones = {
+        "Goal Box",
+        "Center Above Goal Box",
+        "Left Side of Penalty Box",
+        "Right Side of Penalty Box",
+        "Outside the Box",
+        "Far Out",
+    }
+    assert shots["pitch_zone"].isin(valid_zones).all(), "Unexpected pitch_zone value found"
+
 
 if __name__ == "__main__":
     raw_data = extract_match_data()

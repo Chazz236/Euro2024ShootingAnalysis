@@ -104,12 +104,28 @@ def transform_events(data):
 
     return pd.DataFrame(rows)
 
+def calculate_pitch_zone(x, y):
+    if x >= 114 and 30 <= y <= 50:
+        return "Goal Box"
+    if 102 <= x < 114 and 30 <= y <= 50:
+        return "Center Above Goal Box"
+    if x >= 102 and 18 <= y < 30:
+        return "Left Side of Penalty Box"
+    if x >= 102 and 50 < y <= 62:
+        return "Right Side of Penalty Box"
+    if 80 <= x < 102 and 18 <= y <= 62:
+        return "Outside the Box"
+    return "Far Out"
+
 def transform_shots(data):
     rows = []
 
     for match_data in data:
         for event in match_data["events"]:
             if event["type"]["name"] == "Shot":
+                location = event.get("location")
+                x = location[0]
+                y = location[1]
                 end_location = event["shot"]["end_location"]
                 end_x = end_location[0]
                 end_y = end_location[1]
@@ -124,7 +140,8 @@ def transform_shots(data):
                     "technique": event["shot"]["technique"]["name"],
                     "end_x": end_x,
                     "end_y": end_y,
-                    "end_z": end_z
+                    "end_z": end_z,
+                    "pitch_zone": calculate_pitch_zone(x, y)
                 })
 
     return pd.DataFrame(rows)
@@ -151,6 +168,4 @@ if __name__ == "__main__":
     raw_data = extract_match_data()
     data = transform_match_data(raw_data)
     for name, df in data.items():
-        print(name)
-        print(df.head(15))
-        print()
+        print(f"{name}: {len(df):,} rows")
