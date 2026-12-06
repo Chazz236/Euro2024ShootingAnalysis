@@ -14,10 +14,9 @@ DB_PORT = os.getenv("DB_PORT")
 DB_NAME = os.getenv("DB_NAME")
 
 DB_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+engine = create_engine(DB_URL)
 
 def create_tables():
-    engine = create_engine(DB_URL)
-
     with engine.begin() as connection:
         with open("sql/schema.sql", "r", encoding="utf-8") as file:
             schema = file.read()
@@ -27,8 +26,7 @@ def create_tables():
     print("Database schema created")
 
 def load_match_data(data):
-    engine = create_engine(DB_URL)
-    load_order = ["teams", "matches", "players", "events", "shots"]
+    load_order = ["teams", "matches", "players", "shots"]
 
     with engine.begin() as connection:
         for table in load_order:
