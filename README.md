@@ -60,7 +60,7 @@ flowchart TD
     C --> D[src/validate.py<br/>Assertions & Range Checks]
     D --> G[src/load.py<br/>Schema & Load]
     G --> E[(PostgreSQL)]
-    E --> F[powerbi/*.pbix<br/>Open-Play Filter, DAX & Visuals]
+    E --> F[powerbi/*.pbix<br/>DAX & Visuals]
 ```
 
 1. **Extract (`src/extract.py`):** Reads `data/raw/matches/282.json` and loads the matching `data/raw/lineups/<match_id>.json` and `data/raw/events/<match_id>.json` files for each fixture.
