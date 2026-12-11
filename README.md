@@ -46,7 +46,7 @@ In Power BI, the report is filtered to **open-play shots** (`shot_type = Open Pl
 
 ## Pipeline & Architecture
 
-The pipeline is designed as a full-refresh ETL workflow for the UEFA Euro 2024 dataset. It processes the tournament data, validates the resulting datasets, and loads them into PostgreSQL. On subsequent runs, existing tables are dropped and recreated before loading to provide a clean database state.
+The pipeline is designed as a full-refresh ETL workflow for the UEFA Euro 2024 dataset. It extracts match, lineup, and event records, normalizes open-play shooting data, validates integrity and coordinate ranges, and loads the resulting tables into PostgreSQL. On subsequent runs, existing tables are dropped and recreated before loading to provide a clean database state.
 
 ```mermaid
 flowchart TD
@@ -56,17 +56,17 @@ flowchart TD
     M -.-> G
 
     A[StatsBomb Open Data<br/>matches/282.json, lineups, events] --> B[src/extract.py]
-    B --> C[src/transform.py<br/>5 DataFrames]
+    B --> C[src/transform.py<br/>4 DataFrames]
     C --> D[src/validate.py<br/>Assertions & Range Checks]
     D --> G[src/load.py<br/>Schema & Load]
     G --> E[(PostgreSQL)]
-    E --> F[powerbi/*.pbix<br/>Open-Play Filter, DAX & Visuals]
+    E --> F[powerbi/*.pbix<br/>DAX & Visuals]
 ```
 
 1. **Extract (`src/extract.py`):** Reads `data/raw/matches/282.json` and loads the matching `data/raw/lineups/<match_id>.json` and `data/raw/events/<match_id>.json` files for each fixture.
-2. **Transform (`src/transform.py`):** Normalizes raw JSON payloads into five relational DataFrames (`teams`, `matches`, `players`, `events`, `shots`), formats player `display_name` values, and filters `Shot` events into `shots` with `key_pass_id`, `xg`, shot attributes, and `end_x`/`end_y`/`end_z` coordinates.
-3. **Validate (`src/validate.py`):** Runs assertions for non-empty tables, primary-key uniqueness, integer IDs, foreign-key integrity, pitch and match-time bounds, non-negative scores, and `0 <= xg <= 1`.
-4. **Load (`src/load.py` & `src/main.py`):** Drops and recreates tables from `sql/schema.sql` and loads DataFrames in foreign-key order (`teams`, `matches`, `players`, `events`, `shots`) via SQLAlchemy.
+2. **Transform (`src/transform.py`):** Normalizes raw JSON payloads into four DataFrames (`teams`, `matches`, `players`, `shots`), formats player `display_name` values (using nicknames when available for multi-word names), filters to open-play shots outside shootout period `5`, extracts shot attributes and `end_x`/`end_y`/`end_z` coordinates, and derives `pitch_zone` and `goal_zone` classifications.
+3. **Validate (`src/validate.py`):** Runs assertions for non-empty tables, primary-key uniqueness, integer IDs, foreign-key integrity, open-play filtering, pitch (`x`, `y`, `end_x`, `end_y`) and match-time bounds, `0 <= xg <= 1`, and valid `pitch_zone` and `goal_zone` labels.
+4. **Load (`src/load.py` & `src/main.py`):** Drops and recreates tables from `sql/schema.sql` and loads DataFrames in foreign-key order (`teams`, `matches`, `players`, `shots`) via SQLAlchemy.
 
 ---
 
@@ -76,12 +76,9 @@ flowchart TD
 erDiagram
     TEAMS ||--o{ MATCHES : "home team"
     TEAMS ||--o{ MATCHES : "away team"
-    TEAMS ||--o{ PLAYERS : has
-    MATCHES ||--o{ EVENTS : contains
-    PLAYERS ||--o{ EVENTS : performs
-    TEAMS ||--o{ EVENTS : performs
-    EVENTS ||--o| SHOTS : "shot details"
-    EVENTS ||--o| SHOTS : "key pass"
+    MATCHES ||--o{ SHOTS : contains
+    PLAYERS ||--o{ SHOTS : takes
+    TEAMS ||--o{ SHOTS : records
 
     TEAMS {
         int team_id PK
@@ -93,40 +90,31 @@ erDiagram
         date match_date
         int home_team_id FK
         int away_team_id FK
-        int home_score
-        int away_score
-        varchar competition_stage
     }
 
     PLAYERS {
         int player_id PK
-        int team_id FK
         varchar name
         varchar nickname
         varchar display_name
     }
 
-    EVENTS {
+    SHOTS {
         varchar event_id PK
         int match_id FK
         int player_id FK
         int team_id FK
-        varchar event_type
-        int event_period
         int event_minute
         int event_second
         decimal x
         decimal y
-    }
-
-    SHOTS {
-        varchar event_id PK
-        varchar key_pass_id FK
         numeric xg
         varchar shot_type
         varchar outcome
         varchar body_part
         varchar technique
+        varchar pitch_zone
+        varchar goal_zone
         numeric end_x
         numeric end_y
         numeric end_z
@@ -152,8 +140,8 @@ Euro2024ShootingAnalysis/
 │   └── schema.sql             # PostgreSQL table and FK definitions
 ├── src/
 │   ├── extract.py             # Extract match, lineup, and event JSON data
-│   ├── transform.py           # Normalize JSON into relational DataFrames
-│   ├── validate.py            # Data integrity and range validation
+│   ├── transform.py           # Normalize JSON into DataFrames and pitch/goal zones
+│   ├── validate.py            # Data integrity, range, and zone validation
 │   ├── load.py                # PostgreSQL schema creation and data loading
 │   └── main.py                # ETL pipeline entry point
 ├── .env.example               # Database connection template
