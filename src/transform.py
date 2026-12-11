@@ -82,6 +82,23 @@ def calculate_pitch_zone(x, y):
         return "Outside the Box"
     return "Far Out"
 
+def calculate_goal_zone(end_x, end_y, end_z):
+    if end_x < 120 or end_z is None:
+        return "Off Target"
+    if 1.335 <= end_z <= 2.67 and 36 <= end_y < 38.5:
+        return "Top Left"
+    if 1.335 <= end_z <= 2.67 and 38.5 <= end_y <= 41.5:
+        return "Top Center"
+    if 1.335 <= end_z <= 2.67 and 41.5 < end_y <= 44:
+        return "Top Right"
+    if 0 <= end_z < 1.335 and 36 <= end_y < 38.5:
+        return "Bottom Left"
+    if 0 <= end_z < 1.335 and 38.5 <= end_y <= 41.5:
+        return "Bottom Center"
+    if 0 <= end_z < 1.335 and 41.5 < end_y <= 44:
+        return "Bottom Right"
+    return "Off Target"
+
 def transform_shots(data):
     rows = []
 
@@ -123,6 +140,7 @@ def transform_shots(data):
                 "body_part": event["shot"]["body_part"]["name"],
                 "technique": event["shot"]["technique"]["name"],
                 "pitch_zone": calculate_pitch_zone(x, y),
+                "goal_zone": calculate_goal_zone(end_x, end_y, end_z),
                 "end_x": end_x,
                 "end_y": end_y,
                 "end_z": end_z

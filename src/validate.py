@@ -42,7 +42,7 @@ def validate_match_data(data):
     assert shots["end_x"].dropna().between(0, 120).all(), "Shot end_x coordinate out of range"
     assert shots["end_y"].dropna().between(0, 80).all(), "Shot end_y coordinate out of range"
 
-    valid_zones = {
+    valid_pitch_zones = {
         "Goal Box",
         "Center Above Goal Box",
         "Left Side of Penalty Box",
@@ -50,7 +50,21 @@ def validate_match_data(data):
         "Outside the Box",
         "Far Out",
     }
-    assert shots["pitch_zone"].isin(valid_zones).all(), "Unexpected pitch_zone value found"
+    assert shots["pitch_zone"].isin(valid_pitch_zones).all(), "Unexpected pitch_zone value found"
+
+    valid_goal_zones = {
+        "Top Left",
+        "Top Center",
+        "Top Right",
+        "Bottom Left",
+        "Bottom Center",
+        "Bottom Right",
+        "Off Target",
+    }
+    assert shots["goal_zone"].isin(valid_goal_zones).all(), "Unexpected goal_zone value found"
+
+
+
 
 if __name__ == "__main__":
     raw_data = extract_match_data()

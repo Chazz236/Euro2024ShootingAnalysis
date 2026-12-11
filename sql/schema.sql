@@ -43,6 +43,7 @@ CREATE TABLE shots (
     body_part VARCHAR(50),
     technique VARCHAR(50),
     pitch_zone VARCHAR(50) NOT NULL,
+    goal_zone VARCHAR(50),
     end_x NUMERIC,
     end_y NUMERIC,
     end_z NUMERIC,
