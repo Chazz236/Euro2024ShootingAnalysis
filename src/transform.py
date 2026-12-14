@@ -82,8 +82,8 @@ def calculate_pitch_zone(x, y):
         return "Outside the Box"
     return "Far Out"
 
-def calculate_goal_zone(end_x, end_y, end_z):
-    if end_x < 120 or end_z is None:
+def calculate_goal_zone(end_y, end_z):
+    if end_z is None:
         return "Off Target"
     if 1.335 <= end_z <= 2.67 and 36 <= end_y < 38.5:
         return "Top Left"
