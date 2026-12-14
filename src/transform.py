@@ -99,6 +99,20 @@ def calculate_goal_zone(end_y, end_z):
         return "Bottom Right"
     return "Off Target"
 
+def calculate_shot_distance(x, y):
+    return round(((120 - x) ** 2 + (40 - y) ** 2) ** 0.5, 2)
+
+def calculate_distance_bucket(distance):
+    if distance < 6:
+        return "0-6 yds", 1
+    if distance < 12:
+        return "6-12 yds", 2
+    if distance < 18:
+        return "12-18 yds", 3
+    if distance < 24:
+        return "18-24 yds", 4
+    return "24+ yds", 5
+
 def transform_shots(data):
     rows = []
 
@@ -125,6 +139,9 @@ def transform_shots(data):
             end_y = end_location[1]
             end_z = end_location[2] if len(end_location) > 2 else None
 
+            shot_distance = calculate_shot_distance(x, y)
+            distance_bucket, distance_bucket_sort = calculate_distance_bucket(shot_distance)
+
             rows.append({
                 "event_id": event["id"],
                 "match_id": match_id,
@@ -140,10 +157,13 @@ def transform_shots(data):
                 "body_part": event["shot"]["body_part"]["name"],
                 "technique": event["shot"]["technique"]["name"],
                 "pitch_zone": calculate_pitch_zone(x, y),
-                "goal_zone": calculate_goal_zone(end_x, end_y, end_z),
+                "goal_zone": calculate_goal_zone(end_y, end_z),
                 "end_x": end_x,
                 "end_y": end_y,
-                "end_z": end_z
+                "end_z": end_z,
+                "shot_distance": shot_distance,
+                "distance_bucket": distance_bucket,
+                "distance_bucket_sort": distance_bucket_sort
             })
 
     return pd.DataFrame(rows)

@@ -63,7 +63,18 @@ def validate_match_data(data):
     }
     assert shots["goal_zone"].isin(valid_goal_zones).all(), "Unexpected goal_zone value found"
 
+    assert shots["shot_distance"].notna().all(), "Shot distance contains nulls"
+    assert shots["shot_distance"].between(0, 150).all(), "Shot distance out of range"
 
+    valid_distance_buckets = {
+        "0-6 yds",
+        "6-12 yds",
+        "12-18 yds",
+        "18-24 yds",
+        "24+ yds",
+    }
+    assert shots["distance_bucket"].isin(valid_distance_buckets).all(), "Unexpected distance_bucket value found"
+    assert shots["distance_bucket_sort"].between(1, 5).all(), "distance_bucket_sort out of range (1-5)"
 
 
 if __name__ == "__main__":

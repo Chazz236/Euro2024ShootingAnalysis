@@ -47,6 +47,9 @@ CREATE TABLE shots (
     end_x NUMERIC,
     end_y NUMERIC,
     end_z NUMERIC,
+    shot_distance NUMERIC(6, 2),
+    distance_bucket VARCHAR(20),
+    distance_bucket_sort SMALLINT,
     CONSTRAINT fk_shots_match_id
         FOREIGN KEY (match_id)
         REFERENCES matches(match_id),
