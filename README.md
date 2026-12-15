@@ -17,56 +17,48 @@
 
 ## Overview
 
-Raw shot and goal totals don't show where chances came from, how they were struck, or how well a player finished relative to chance quality. **EURO 2024 Shooting Analysis** turns StatsBomb open match, lineup, and event data from UEFA Euro 2024 into a normalized PostgreSQL database and an interactive Power BI report built to answer specific questions around **open-play shooting**.
-
-In Power BI, the report is filtered to **open-play shots** (`shot_type = Open Play`), excluding set pieces such as penalties, direct free kicks, and corners to evaluate repeatable open-play chance creation and finishing.
+Raw shot and goal totals don't show where chances came from, how they were struck, or how well a player finished relative to chance quality. This project turns StatsBomb open match, lineup, and event data from UEFA Euro 2024 into a normalized PostgreSQL database and a two-page Power BI report focused on open-play shooting (excluding penalties, set pieces, and penalty shootouts).
 
 ---
 
 ## Dashboard
 
-### Analytical Questions Addressed
-1. **Where did players take their shots?** — Distribution of open-play attempts across the pitch and high-volume shooting areas.
-2. **How did players differ in their shooting performance?** — Player-level comparisons across total shots, goals, expected goals (`xG`), `Goals − xG`, and conversion rate.
-3. **Which shooting techniques and body parts were used?** — Shot distributions across shooting techniques (`Normal`, `Volley`, `Half Volley`, etc.) and body parts (`Right Foot`, `Left Foot`, `Head`, `Other`).
-4. **Where did shots end up?** — Distribution of shot destinations inside the goal frame alongside outcome breakdowns (`Goal`, `Saved`, `Blocked`, `Off T`, `Post`).
-
-### Visuals & Features
-- **Pitch Shot-Location Scatterplot:** Maps shot origins across the pitch with custom event tooltips.
-- **Goal-Line Shot-Distribution Scatterplot:** Plots final shot end coordinates inside the goal frame (`end_y`, `end_z`).
-- **Tournament & Player KPI Cards:** Tracks total open-play shots, goals, expected goals (`xG`), `Goals − xG`, and conversion rate using DAX measures.
-- **Breakdowns:** Shot-technique bar chart, shot-outcome bar chart, and shot-distribution by body-part pie chart.
-- **Interactive Player Slicer & Hover Tooltips:** Filter all visuals and KPI cards by individual player and inspect event-level shot context on hover.
+### Page 1 — Shot Overview & Player Finishing
+- **Pitch & Goal-Frame Shot Maps:** Plots open-play shot origins on the pitch alongside final shot locations relative to the goal frame.
+- **KPI Summary & Player Comparisons:** Tracks shots, goals, expected goals (`xG`), `Goals − xG`, and conversion rate across the tournament and by player.
+- **Shot Breakdowns:** Compares attempts across shooting technique, body part, and shot outcome, with player slicers and hover tooltips for individual shots.
 
 | Player Filtered View | Event Hover Tooltip |
 | :---: | :---: |
 | ![Player Filtered View](assets/screenshots/page1_filtered.png) | ![Event Hover Tooltip](assets/screenshots/page1_tooltip.png) |
 
+### Page 2 — Shooting Effectiveness
+Builds on Page 1 by looking at how shot location, distance, goal placement, technique, and body part relate to shot volume, `xG`, and conversion rate.
+
+<p align="center">
+    <img src="assets/screenshots/page2.png" alt="Shooting Effectiveness Overview">
+</p>
+
+- **Pitch-Zone Conversion Map:** Shows shot conversion rates across pitch zones to highlight how shooting position affects scoring outcomes.
+- **Goal-Placement Conversion Map:** Shows conversion rates across goal-frame placement zones based on where shots finish.
+- **Shot Distance Analysis:** Compares shot frequency, conversion rate, and average `xG` across distance ranges (`0-6 yds`, `6-12 yds`, `12-18 yds`, `18-24 yds`, and `24+ yds`).
+- **Shooting Technique & Body-Part Comparisons:** Compares conversion rates and average `xG` across shooting techniques and body parts.
+- **Interactive Player Slicer & Zone Tooltips:** Filters effectiveness views by player, while pitch and goal-frame tooltips show total shots, goals, xG, shot share, and goals per shot for each zone.
+
+| Player Filtered View | Zone Hover Tooltip |
+| :---: | :---: |
+| ![Page 2 Filtered View](assets/screenshots/page2_filtered.png) | ![Page 2 Zone Hover Tooltip](assets/screenshots/page2_tooltip.png) |
+
 ---
 
-## Pipeline & Architecture
+## How the Pipeline Works
 
-The pipeline is designed as a full-refresh ETL workflow for the UEFA Euro 2024 dataset. It extracts match, lineup, and event records, normalizes open-play shooting data, validates integrity and coordinate ranges, and loads the resulting tables into PostgreSQL. On subsequent runs, existing tables are dropped and recreated before loading to provide a clean database state.
+The pipeline runs a full-refresh ETL workflow from local StatsBomb JSON files into PostgreSQL:
 
-```mermaid
-flowchart TD
-    M[src/main.py<br/>Pipeline Orchestrator] -.-> B
-    M -.-> C
-    M -.-> D
-    M -.-> G
-
-    A[StatsBomb Open Data<br/>matches/282.json, lineups, events] --> B[src/extract.py]
-    B --> C[src/transform.py<br/>4 DataFrames]
-    C --> D[src/validate.py<br/>Assertions & Range Checks]
-    D --> G[src/load.py<br/>Schema & Load]
-    G --> E[(PostgreSQL)]
-    E --> F[powerbi/*.pbix<br/>DAX & Visuals]
-```
-
-1. **Extract (`src/extract.py`):** Reads `data/raw/matches/282.json` and loads the matching `data/raw/lineups/<match_id>.json` and `data/raw/events/<match_id>.json` files for each fixture.
-2. **Transform (`src/transform.py`):** Normalizes raw JSON payloads into four DataFrames (`teams`, `matches`, `players`, `shots`), formats player `display_name` values (using nicknames when available for multi-word names), filters to open-play shots outside shootout period `5`, extracts shot attributes and `end_x`/`end_y`/`end_z` coordinates, and derives `pitch_zone` and `goal_zone` classifications.
-3. **Validate (`src/validate.py`):** Runs assertions for non-empty tables, primary-key uniqueness, integer IDs, foreign-key integrity, open-play filtering, pitch (`x`, `y`, `end_x`, `end_y`) and match-time bounds, `0 <= xg <= 1`, and valid `pitch_zone` and `goal_zone` labels.
-4. **Load (`src/load.py` & `src/main.py`):** Drops and recreates tables from `sql/schema.sql` and loads DataFrames in foreign-key order (`teams`, `matches`, `players`, `shots`) via SQLAlchemy.
+1. **Extract (`src/extract.py`):** Loads match metadata from `data/raw/matches/282.json` along with matching lineup and event JSON files for each game.
+2. **Transform (`src/transform.py`):** Normalizes `teams`, `matches`, `players`, and `shots` DataFrames, formats player display names (using nicknames when available for multi-word names), filters to open-play shots, calculates shot distance and distance buckets, and assigns pitch and goal zones.
+3. **Validate (`src/validate.py`):** Checks non-empty tables, primary-key uniqueness, integer IDs, foreign keys, coordinate and match-time bounds, `0 <= xg <= 1`, and valid pitch zones, goal zones, and distance buckets.
+4. **Load & Run (`src/load.py`, `src/main.py`):** Creates a fresh database schema by dropping and recreating existing tables, then loads the four DataFrames into PostgreSQL in foreign-key order.
 
 ---
 
@@ -106,8 +98,8 @@ erDiagram
         int team_id FK
         int event_minute
         int event_second
-        decimal x
-        decimal y
+        numeric x
+        numeric y
         numeric xg
         varchar shot_type
         varchar outcome
@@ -118,6 +110,9 @@ erDiagram
         numeric end_x
         numeric end_y
         numeric end_z
+        numeric shot_distance
+        varchar distance_bucket
+        smallint distance_bucket_sort
     }
 ```
 
@@ -137,13 +132,13 @@ Euro2024ShootingAnalysis/
 │       └── events/            # <match_id>.json
 ├── powerbi/                   # Power BI (.pbix) report
 ├── sql/
-│   └── schema.sql             # PostgreSQL table and FK definitions
+│   └── schema.sql             # PostgreSQL table and foreign-key definitions
 ├── src/
 │   ├── extract.py             # Extract match, lineup, and event JSON data
-│   ├── transform.py           # Normalize JSON into DataFrames and pitch/goal zones
-│   ├── validate.py            # Data integrity, range, and zone validation
-│   ├── load.py                # PostgreSQL schema creation and data loading
-│   └── main.py                # ETL pipeline entry point
+│   ├── transform.py           # Normalize data, filter open-play shots, and compute zones/distances
+│   ├── validate.py            # Integrity, range, and label checks
+│   ├── load.py                # Schema creation and PostgreSQL load
+│   └── main.py                # End-to-end pipeline runner
 ├── .env.example               # Database connection template
 ├── requirements.txt           # Python dependencies
 └── README.md
@@ -154,8 +149,8 @@ Euro2024ShootingAnalysis/
 ## Getting Started
 
 ### Prerequisites
-- Python with dependencies in `requirements.txt` (`pandas==3.0.5`, `SQLAlchemy==2.1.0`, `psycopg2-binary==2.9.13`, `python-dotenv==1.2.3`)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or a local PostgreSQL instance)
+- Python with packages in `requirements.txt` (`pandas`, `SQLAlchemy`, `psycopg2-binary`, `python-dotenv`)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or a local PostgreSQL server)
 - [Power BI Desktop](https://powerbi.microsoft.com/desktop/)
 
 ### Setup & Run
@@ -168,13 +163,13 @@ cd Euro2024ShootingAnalysis
 # 2. Place StatsBomb Open Data files under data/raw/
 # Required: data/raw/matches/282.json plus matching lineups/ and events/ JSON files
 
-# 3. Configure environment variables (use `copy` instead of `cp` on Windows CMD)
+# 3. Create your .env file (use `copy` instead of `cp` on Windows CMD)
 cp .env.example .env
 
-# 4. Install Python dependencies
+# 4. Install dependencies
 pip install -r requirements.txt
 
-# 5. Start a PostgreSQL container
+# 5. Start PostgreSQL in Docker
 docker run -d --name euro2024-pg \
   -e POSTGRES_USER=your_db_user \
   -e POSTGRES_PASSWORD=your_db_password \
