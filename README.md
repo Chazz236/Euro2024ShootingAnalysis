@@ -17,33 +17,36 @@
 
 ## Overview
 
-Raw shot and goal totals don't show where chances came from, how they were struck, or how well a player finished relative to chance quality. This project turns StatsBomb open match, lineup, and event data from UEFA Euro 2024 into a normalized PostgreSQL database and a two-page Power BI report focused on open-play shooting (excluding penalties, set pieces, and penalty shootouts).
+Raw shot and goal totals don't show where shots were taken, how they were struck, or what factors influence scoring efficiency. This project transforms StatsBomb open match, lineup, and event data from UEFA Euro 2024 into a normalized PostgreSQL database and a two-page Power BI report focused on **open-play shooting** (excluding penalties, set pieces, and penalty shootouts).
+
+### Key Analytical Questions
+* **Shot Origins & Destinations:** Where on the pitch were open-play shots taken, and where inside the goal frame did they end up?
+* **Shooting Characteristics:** Which shooting techniques and body parts were used most frequently, and how do shooting patterns vary across players?
+* **Spatial & Distance Effectiveness:** How do pitch zone, goal-frame placement, and shot distance (`0–6 yds` to `24+ yds`) relate to conversion rates and average `xG`?
+* **Technique & Body-Part Efficiency:** How do conversion rates and average `xG` per shot differ across shooting techniques and body parts?
 
 ---
 
 ## Dashboard
 
-### Page 1 — Shot Overview & Player Finishing
-- **Pitch & Goal-Frame Shot Maps:** Plots open-play shot origins on the pitch alongside final shot locations relative to the goal frame.
-- **KPI Summary & Player Comparisons:** Tracks shots, goals, expected goals (`xG`), `Goals − xG`, and conversion rate across the tournament and by player.
-- **Shot Breakdowns:** Compares attempts across shooting technique, body part, and shot outcome, with player slicers and hover tooltips for individual shots.
+### Page 1 — Descriptive Analysis (*What happened?*)
+- **Pitch & Goal-Frame Shot Maps:** Plots open-play shot origins across the pitch alongside final shot destinations inside the goal frame.
+- **KPI Summary & Player Comparisons:** Tracks tournament and player-level shots, goals, expected goals (`xG`), `Goals − xG`, and conversion rate.
+- **Shot Breakdowns:** Compares shot frequency across shooting techniques, body parts, and shot outcomes, with a player slicer and shot-level hover tooltips.
 
 | Player Filtered View | Event Hover Tooltip |
 | :---: | :---: |
 | ![Player Filtered View](assets/screenshots/page1_filtered.png) | ![Event Hover Tooltip](assets/screenshots/page1_tooltip.png) |
 
-### Page 2 — Shooting Effectiveness
-Builds on Page 1 by looking at how shot location, distance, goal placement, technique, and body part relate to shot volume, `xG`, and conversion rate.
+### Page 2 — Shooting Effectiveness (*How effective were the shots?*)
+- **Pitch-Zone Conversion Map:** Compares shot volume, conversion rate, and average `xG` across pitch zones to identify high-volume, low-conversion areas.
+- **Goal-Placement Conversion Map:** Compares conversion rates across goal-frame placement zones based on where shots finish.
+- **Shot Distance Analysis:** Compares shot frequency, conversion rate, and average `xG` across distance ranges.
+- **Technique & Body-Part Effectiveness:** Compares conversion rates and average `xG` per shot across shooting techniques and body parts.
 
 <p align="center">
     <img src="assets/screenshots/page2.png" alt="Shooting Effectiveness Overview">
 </p>
-
-- **Pitch-Zone Conversion Map:** Shows shot conversion rates across pitch zones to highlight how shooting position affects scoring outcomes.
-- **Goal-Placement Conversion Map:** Shows conversion rates across goal-frame placement zones based on where shots finish.
-- **Shot Distance Analysis:** Compares shot frequency, conversion rate, and average `xG` across distance ranges (`0-6 yds`, `6-12 yds`, `12-18 yds`, `18-24 yds`, and `24+ yds`).
-- **Shooting Technique & Body-Part Comparisons:** Compares conversion rates and average `xG` across shooting techniques and body parts.
-- **Interactive Player Slicer & Zone Tooltips:** Filters effectiveness views by player, while pitch and goal-frame tooltips show total shots, goals, xG, shot share, and goals per shot for each zone.
 
 | Player Filtered View | Zone Hover Tooltip |
 | :---: | :---: |
@@ -51,9 +54,19 @@ Builds on Page 1 by looking at how shot location, distance, goal placement, tech
 
 ---
 
-## How the Pipeline Works
+## Pipeline & Architecture
 
 The pipeline runs a full-refresh ETL workflow from local StatsBomb JSON files into PostgreSQL:
+
+```mermaid
+flowchart LR
+    A[StatsBomb JSON<br/>matches, lineups, events] --> B[extract.py]
+    B --> C[transform.py<br/>Normalize & Feature Eng.]
+    C --> D[validate.py<br/>Integrity & Bounds]
+    D --> E[load.py<br/>Drop/Recreate Schema]
+    E --> F[(PostgreSQL)]
+    F --> G[Power BI<br/>DAX & Report]
+```
 
 1. **Extract (`src/extract.py`):** Loads match metadata from `data/raw/matches/282.json` along with matching lineup and event JSON files for each game.
 2. **Transform (`src/transform.py`):** Normalizes `teams`, `matches`, `players`, and `shots` DataFrames, formats player display names (using nicknames when available for multi-word names), filters to open-play shots, calculates shot distance and distance buckets, and assigns pitch and goal zones.
@@ -63,6 +76,9 @@ The pipeline runs a full-refresh ETL workflow from local StatsBomb JSON files in
 ---
 
 ## Database Schema
+
+<details>
+<summary><strong>View Database Schema (ER Diagram)</strong></summary>
 
 ```mermaid
 erDiagram
@@ -115,6 +131,8 @@ erDiagram
         smallint distance_bucket_sort
     }
 ```
+
+</details>
 
 ---
 
